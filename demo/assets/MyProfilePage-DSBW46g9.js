@@ -1,1 +1,0 @@
-import{j as s}from"./engine-C-37dmO0.js";import{P as e}from"./PageHeader-D8SDaLlK.js";import{X as o}from"./index-BI_JHGwq.js";import{M as r}from"./MyProfile-EO0pZwGL.js";const f=()=>s.jsxs("div",{className:"page-container",children:[s.jsx(e,{icon:s.jsx(o,{size:22}),title:"Мой профиль",subtitle:"Свой пароль, автовыход и оформление"}),s.jsx(r,{})]});export{f as default};
