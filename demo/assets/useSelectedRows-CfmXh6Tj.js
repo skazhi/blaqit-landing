@@ -1,0 +1,1 @@
+import{r as f}from"./engine-C-37dmO0.js";function p(o,s,r){const[e,a]=f.useState(null);if(e&&e.scope===r&&e.ids===o&&e.source===s)return e.selected;const c=new Map;if(e&&e.scope===r)for(const t of e.selected)c.set(t.id,t);for(const t of s)c.set(t.id,t);const n=o.flatMap(t=>{const u=c.get(t);return u?[u]:[]});return a({scope:r,ids:o,source:s,selected:n}),n}export{p as u};
