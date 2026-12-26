@@ -26,6 +26,7 @@ from pathlib import Path
 
 import boto3
 from botocore.config import Config
+from botocore.exceptions import ClientError
 
 BUCKET = os.getenv("SELECTEL_BUCKET", "blaqit.ru")
 ENDPOINT = os.getenv("SELECTEL_S3_ENDPOINT", "https://s3.ru-1.storage.selcloud.ru")
@@ -116,9 +117,19 @@ def main() -> int:
 
     remote: dict[str, str] = {}
     paginator = s3.get_paginator("list_objects_v2")
-    for page in paginator.paginate(Bucket=BUCKET):
-        for obj in page.get("Contents", []):
-            remote[obj["Key"]] = obj["ETag"].strip('"')
+    try:
+        for page in paginator.paginate(Bucket=BUCKET):
+            for obj in page.get("Contents", []):
+                remote[obj["Key"]] = obj["ETag"].strip('"')
+    except ClientError as e:
+        # Политика контейнера может запрещать список объектов (ListObjectsV2),
+        # хотя запись разрешена. Раньше выкладка в этом случае падала целиком.
+        # Тогда не знаем, что уже лежит в хранилище: заливаем все файлы
+        # (лишние старые файлы с хэшем в имени не мешают) и ничего не удаляем.
+        code = str(e.response.get("Error", {}).get("Code", ""))
+        if code not in ("AccessDenied", "403"):
+            raise
+        print("  [!] Список файлов в хранилище недоступен — заливаю всё без сверки и удаления")
 
     local = local_files()
 
