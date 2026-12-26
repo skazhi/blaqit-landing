@@ -1,0 +1,1 @@
+const m="Быстрый поиск: ФИО, комната, штрих-код, фирма или заметка";function s(e,t){var o,n;const a=(t||"").trim().toLowerCase();return a?[e.fio,e.last_name,e.first_name,e.patronymic,(o=e.room)==null?void 0:o.number,e.barcode,e.laundry_barcode,(n=e.company)==null?void 0:n.name,e.zk_id,e.card_id,e.marks].some(c=>String(c??"").toLowerCase().includes(a)):!0}export{m as Q,s as m};

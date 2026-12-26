@@ -1,0 +1,1 @@
+const l=o=>{const e=/^(\d+)[А-Яа-яA-Za-z]?$/.exec(o.trim());return e?Number(e[1]):null},u=o=>{const e=(o||[]).filter(Boolean);if(e.length===0)return"—";const t=e.map(l);if(t.every(n=>n!==null)){let n=!0;for(let r=1;r<t.length;r++)if(t[r]!==t[r-1]+1){n=!1;break}if(n&&e.length>1)return`${e[0]}–${e[e.length-1]}`}return e.join(", ")};export{u as f};

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru" translate="no">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Отключаем автоперевод Chrome: страница на русском, но lang="en" (старое
+         значение) сбивало детектор языка, и Chrome то предлагал перевод, то нет —
+         при каждом переключении вёрстка «прыгала» (переведённый текст короче/длиннее). -->
+    <meta name="google" content="notranslate" />
+    <!-- Content-Security-Policy: защита от XSS. script-src без 'unsafe-inline' блокирует
+         инъекции вида <img onerror=...>. 'unsafe-eval' + домены Яндекса нужны только
+         для Яндекс.Карт на лендинге (карта использует eval); инлайн-инъекции это НЕ
+         открывает. style-src 'unsafe-inline' — из-за инлайн-стилей приложения и заставки.
+         Примечание: frame-ancestors (антиклик­джекинг) через <meta> не действует —
+         это отдельный заголовок на nginx (бэклог). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-eval' https://api-maps.yandex.ru https://yastatic.net https://*.maps.yandex.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://api-maps.yandex.ru https://*.maps.yandex.net https://*.yandex.net https://yastatic.net; worker-src 'self' blob:" />
+    <!-- Telegram Mini App SDK здесь НЕ подключаем. Файл весит 114 КБ, а нужен
+         только внутри Телеграма — в обычном браузере он отнимал канал у
+         основного кода и откладывал первый экран. Грузит его src/utils/telegram.ts,
+         и только если CRM действительно открыта в Телеграме. Хостинг свой
+         (не telegram.org): внешних зависимостей при загрузке по-прежнему ноль. -->
+    <link rel="icon" type="image/svg+xml" href="/blaqit-landing/preview/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <!-- PWA: установка на телефон и быстрый запуск -->
+    <link rel="manifest" href="/blaqit-landing/preview/manifest.webmanifest" />
+    <meta name="theme-color" content="#0B0E14" />
+    <link rel="apple-touch-icon" href="/blaqit-landing/preview/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="blaqit" />
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <!-- Google-шрифты убраны намеренно: на плохой мобильной сети запрос к fonts.googleapis.com
+         мог висеть минутами и блокировать загрузку. Используем системный шрифт (San Francisco на iOS). -->
+    <!-- Название продукта. У конкретной сети оно подменяется на её собственное
+         через window.__BRAND__ / VITE_BRAND_NAME (см. ниже и BRANDING.md). -->
+    <title>blaqit.CRM</title>
+
+    <!-- ── БРЕНД ПОД СЕТЬ (необязательно) ──────────────────────────────────────
+         Чтобы перекрасить CRM под другую сеть БЕЗ пересборки — раскомментируйте
+         и задайте цвет/название. Достаточно одного цвета accent (hover и подложка
+         выведутся автоматически). Для тёмного бренда добавьте accentContrast:"#fff".
+         Логотип меняется заменой файла public/logo.svg.
+      <script>
+        window.__BRAND__ = {
+          name: "Название сети",
+          accent: "#2f6df6"
+          // accentContrast: "#ffffff"
+        };
+      </script>
+      ───────────────────────────────────────────────────────────────────────── -->
+
+    <style>
+      /* Заставка на время загрузки приложения — вместо белого экрана */
+      #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+        background: #0B0E14; z-index: 0; }
+      #boot .ring { width: 42px; height: 42px; border-radius: 50%;
+        border: 3px solid rgba(220,174,76,0.25); border-top-color: #dcae4c; animation: bootspin 0.8s linear infinite; }
+      @keyframes bootspin { to { transform: rotate(360deg); } }
+      #boot .why { display: none; max-width: 30rem; padding: 0 1.5rem; text-align: center;
+        color: #cbd5e1; font: 15px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+      #boot .why b { color: #fff; display: block; margin-bottom: .5rem; font-size: 17px; }
+      #boot .why code { color: #94a3b8; font-size: 12px; word-break: break-all; white-space: pre-wrap; display: block; text-align: left; }
+      #boot .why button { margin-top: 1rem; padding: .6rem 1.4rem; font-size: 15px; cursor: pointer;
+        color: #0B0E14; background: #dcae4c; border: 0; border-radius: 8px; }
+      /* Причина всегда одна из двух, и показывается ровно та, что установлена. */
+      #boot .why .cause { display: none; }
+      #boot.stuck .ring { display: none; }
+      #boot.stuck .why { display: block; }
+      #boot.stuck-slow .why .cause-slow { display: block; }
+      #boot.stuck-old .why .cause-old { display: block; }
+    </style>
+    <script type="module" crossorigin src="/blaqit-landing/preview/assets/index-sqe9kdKD.js"></script>
+    <link rel="modulepreload" crossorigin href="/blaqit-landing/preview/assets/engine-C-37dmO0.js">
+    <link rel="stylesheet" crossorigin href="/blaqit-landing/preview/assets/index-Bkd0xnC6.css">
+  </head>
+  <body>
+    <div id="root">
+      <div id="boot">
+        <div class="ring"></div>
+        <!-- Если приложение не запустилось, человек видел бесконечную крутилку и
+             говорил «не открывается» — понять причину было нельзя ни ему, ни нам.
+             Через 20 секунд показываем, что именно произошло, и версию браузера:
+             по скриншоту сразу видно, дело в телефоне или в связи.
+
+             ⚠️ Причин ДВЕ, и до 22.09.2026 назывался только «устаревший браузер».
+             Это неправда в большинстве случаев: телефон, который понимает
+             современный код, просто не успел скачать приложение по медленной
+             связи. Текст, обвиняющий браузер, уводил разбор в сторону — человек
+             шёл обновлять Safari, а причина была в загрузке. Какая из двух —
+             решает boot-check.js по тому, понимает ли браузер модули. -->
+        <div class="why">
+          <div class="cause cause-slow">
+            <b>Приложение ещё не загрузилось</b>
+            Похоже, связь медленная или сервер не отвечает. Подождите ещё немного
+            или нажмите «Повторить». Включён VPN — выключите его или добавьте
+            CRM в исключения VPN; на мобильном интернете попробуйте Wi-Fi, на
+            Wi-Fi — мобильный интернет. Если в этом месте всегда долго — скажите
+            администратору, дело не в вашем телефоне.
+          </div>
+          <div class="cause cause-old">
+            <b>Не удалось запустить приложение</b>
+            Браузер на этом телефоне слишком старый. Откройте
+            этот же адрес в Chrome
+            (Android) или Safari (iPhone) и обновите его в магазине приложений.
+            Если открываете из Telegram — попробуйте пункт «Открыть в браузере».
+          </div>
+          <button type="button" id="boot-retry">Повторить</button>
+          <br /><br />
+          Покажите этот экран администратору:
+          <br /><code id="boot-ua"></code>
+        </div>
+      </div>
+    </div>
+    <!-- Отдельным файлом, а не инлайном: CSP страницы намеренно запрещает
+         инлайновые скрипты (защита от XSS). -->
+    <script src="/blaqit-landing/preview/boot-check.js"></script>
+  </body>
+</html>
